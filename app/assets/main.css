@@ -2,6 +2,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "@nuxt/ui";
 @custom-variant dark (&:where(.dark, .dark *));
+/* These files are adjusted by tools/center-fonts.mjs so labels line up with icons. Run it if you replace them. */
 @font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-var.woff2") format("woff2-variations"); font-weight: 200 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-italic-var.woff2") format("woff2-variations"); font-weight: 200 800; font-style: italic; font-display: swap; }
 
