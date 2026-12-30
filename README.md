@@ -43,6 +43,10 @@ The production D1 database and R2 media bucket are bound in `wrangler.jsonc`. Se
 
 The canonical public origin is defined in `shared/seo.ts`. Update it and the sitemap URL in `public/robots.txt` if the public domain changes. The dynamic `/sitemap.xml` lists the home page and currently published guide versions from D1. Published guides include article structured data and social previews. Editorial, contribution, and account pages have `noindex` metadata. After deployment, submit `https://sabipedia.com/sitemap.xml` in your search engine webmaster tools.
 
+### Views and reads
+
+Each article counts a view when it is opened and a read when someone stays at least 30 seconds, with the tab showing, and gets halfway down the page or through the step-by-step view. `guide_read_daily` holds one row of totals per article per day (Nigerian time) and nothing that identifies a reader, so a person who returns counts again. Visits by crawlers, editors and the article's own authors are left out. Contributors see their numbers on **My articles**; editors see every article's on **Articles**. The rule is in `shared/reads.ts`.
+
 ### Guide videos
 
 After a guide is published, a moderator can open it and choose **Generate video draft**. The browser records a short, silent, captioned summary from the approved title, summary, selected steps, and step photos. Keep the tab open during generation. The draft is saved in R2 and is visible only to moderators. A moderator watches it, confirms it matches the guide, and approves or rejects it. An approved video appears above the guide steps. When a new guide revision is published, the old video is hidden from readers and the editor sees a prompt to generate a new draft. Run `npm run db:migrate` locally, or apply D1 migrations remotely before deploying the feature.

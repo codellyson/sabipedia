@@ -2,7 +2,7 @@
 import type { RichDocument } from '~~/shared/rich-text'
 
 const props = defineProps<{guideId:string;title:string;steps:string[];stepDocuments?:RichDocument[];stepMediaIds?:string[][];requirements:string[]}>()
-const emit = defineEmits<{close:[]}>()
+const emit = defineEmits<{close:[];halfway:[]}>()
 const current = ref(0)
 const completed = ref<number[]>([])
 const storageKey = computed(() => `wikihownaija:progress:${props.guideId}`)
@@ -13,6 +13,7 @@ onMounted(() => {
 })
 watch(completed, value => { try { localStorage.setItem(storageKey.value, JSON.stringify(value)) } catch {} }, {deep:true})
 function next() {
+  if (current.value + 1 >= props.steps.length / 2) emit('halfway')
   if (!completed.value.includes(current.value)) completed.value.push(current.value)
   if (current.value < props.steps.length - 1) current.value++
   else emit('close')
