@@ -22,6 +22,9 @@
   --error: #f87171; --control-shadow: none;
 }
 * { box-sizing: border-box; }
+/* Standard properties, not ::-webkit-scrollbar, so Macs and phones that hide idle scrollbars still do. */
+:root { scrollbar-color: var(--scroll-thumb) transparent; }
+* { scrollbar-width: thin; }
 html, body, #__nuxt { min-height: 100%; }
 body { min-height: 100vh; margin: 0; background: var(--canvas); color: var(--text); }
 #__nuxt { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
@@ -644,6 +647,7 @@ button.theme-toggle { flex-shrink: 0; width: 40px; height: 40px; min-height: 40p
   --red-soft: #fbe4df;
   --blue-soft: #e8f0fa;
   --edge-shadow: 0 0 0 1px rgba(0,0,0,.08);
+  --scroll-thumb: #8b8b93;
   background: var(--canvas);
 }
 :root.dark {
@@ -652,6 +656,7 @@ button.theme-toggle { flex-shrink: 0; width: 40px; height: 40px; min-height: 40p
   --paper: #191919; --canvas: #101010; --soft: #262626; --green: #62c49b;
   --orange-soft: #3c241b; --red-soft: #3d2220; --blue-soft: #1d2d3c;
   --edge-shadow: 0 0 0 1px rgba(255,255,255,.14);
+  --scroll-thumb: #6b6b69;
 }
 body { font-size: 16px; line-height: 1.55; background: var(--canvas); }
 h1,h2,h3,strong { color: var(--ink); }
@@ -900,7 +905,8 @@ button.guide-btn-go:hover { background: color-mix(in srgb,var(--ink),var(--paper
 .step-mode-progress span { flex: 1; height: 7px; border-radius: 99px; background: var(--line); }
 .step-mode-progress span.done { background: var(--green); }
 .step-mode-progress span.current { background: var(--orange); }
-.step-mode-body { width: min(100%,760px); min-height: 0; margin: 0 auto; padding: clamp(48px,8vh,90px) clamp(28px,6vw,70px); overflow-y: auto; overscroll-behavior: contain; }
+html:has(.step-mode) { overflow: hidden; }
+.step-mode-body { width: 100%; max-width: none; min-height: 0; margin: 0; padding: clamp(48px,8vh,90px) calc(max(0px,(100% - 760px) / 2) + clamp(28px,6vw,70px)); overflow-y: auto; overscroll-behavior: contain; }
 .step-mode-number { color: var(--orange); font-weight: 600; letter-spacing: .08em; }
 .step-mode-instruction { max-width: 18ch; color: var(--ink); font-size: clamp(36px,6vw,64px); font-weight: 600; line-height: 1.08; letter-spacing: -.04em; }
 .step-mode-instruction .rich-text p { margin: 0 0 18px; }
