@@ -5,6 +5,7 @@
 /* These files are adjusted by tools/center-fonts.mjs so labels line up with icons. Run it if you replace them. */
 @font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-var.woff2") format("woff2-variations"); font-weight: 200 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-italic-var.woff2") format("woff2-variations"); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-var.woff2") format("woff2-variations"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
   --page-gutter: max(clamp(24px,7vw,112px), calc((100vw - 1480px) / 2 + 112px));
@@ -32,6 +33,9 @@ body { min-height: 100vh; margin: 0; background: var(--canvas); color: var(--tex
 a { color: inherit; text-underline-offset: 4px; }
 button, input, textarea, select { font: inherit; }
 button, .button { cursor: pointer; }
+/* Buttons and navigation menus use Geist. Text links, fields that open a list, and cards that hold writing keep the reading font. */
+.button, button:not(.link), .home-cats, .main-nav, .site-nav, .site-nav .link, .admin-nav, .nav-menu-list { font-family: "Geist", system-ui, sans-serif; }
+button.writer-select, button.date-select-control, button[role='combobox'], button.review-ai-flag, button.review-annotation-link { font-family: inherit; }
 button:disabled { opacity: .45; cursor: default; }
 button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 input:focus, textarea:focus, select:focus, button.writer-select:focus-visible { outline: none; border-color: var(--focus-border); box-shadow: none; }
