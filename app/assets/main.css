@@ -895,7 +895,7 @@ button.guide-btn-go:hover { background: color-mix(in srgb,var(--ink),var(--paper
 .step-mode-header strong { color: var(--orange); font-size: 13px; letter-spacing: .1em; }
 .step-mode-header span { font-size: 18px; }
 .step-round { width: 56px; height: 56px; min-height: 56px!important; padding: 0!important; border-radius: 50%!important; background: var(--soft)!important; font-size: 30px!important; }
-.step-count { place-self: center; font-size: 16px!important; font-weight: 600; }
+.step-count { display: grid; place-items: center; place-self: center; font-size: 16px!important; font-weight: 600; }
 .step-mode-progress { display: flex; gap: 7px; padding: 0 clamp(24px,5vw,48px) 22px; }
 .step-mode-progress span { flex: 1; height: 7px; border-radius: 99px; background: var(--line); }
 .step-mode-progress span.done { background: var(--green); }
