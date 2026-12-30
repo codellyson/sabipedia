@@ -10,6 +10,8 @@ const session=authClient.useSession()
 const canReview=computed(()=>session.value.data?.user.role?.split(',').some(role=>['admin','moderator'].includes(role)))
 const {data:g,error,refresh}=await useFetch<GuideDetail>('/api/guides/'+encodeURIComponent(String(route.params.slug)))
 if(error.value) throw createError({statusCode:404,statusMessage:'Article not found'})
+const guideMain=ref<HTMLElement|null>(null)
+const {reachedHalfway}=useReadCount(()=>g.value?.id,guideMain)
 const reason=ref(''),community=ref(''),location=ref(''),note=ref(''),message=ref(''),busy=ref(false)
 const revisionComparison=ref<RevisionComparison|null>(null),revisionBusy=ref(false),stepMode=ref(false),completed=ref<number[]>([])
 const storageKey=computed(()=>`wikihownaija:progress:${g.value?.id||route.params.slug}`)
@@ -82,14 +84,14 @@ async function showRevision(id:string){revisionBusy.value=true;message.value='';
 
 <template>
  <article v-if="g" class="guide-reader">
-  <StepMode v-if="stepMode" :guide-id="g.id" :title="g.content.title" :steps="g.content.steps" :step-documents="g.content.stepDocuments" :step-media-ids="g.content.stepMediaIds" :requirements="g.content.requirements" @close="closeStepMode" />
+  <StepMode v-if="stepMode" :guide-id="g.id" :title="g.content.title" :steps="g.content.steps" :step-documents="g.content.stepDocuments" :step-media-ids="g.content.stepMediaIds" :requirements="g.content.requirements" @halfway="reachedHalfway" @close="closeStepMode" />
   <nav class="guide-breadcrumb" aria-label="Breadcrumb">
    <NuxtLink to="/">Home</NuxtLink><span class="breadcrumb-sep" aria-hidden="true">/</span><NuxtLink to="/how-to">How To</NuxtLink><span class="breadcrumb-sep" aria-hidden="true">/</span><NuxtLink :to="`/how-to/${categorySlug(g.content.category)}`">{{g.content.category}}</NuxtLink>
    <ClientOnly><button v-if="canReview&&!revisionComparison" class="guide-editor-chip" :disabled="revisionBusy" @click="showRevision(g.version_id)">Editor · see edits</button></ClientOnly>
   </nav>
   <InlineRevisionDocument v-if="revisionComparison" :comparison="revisionComparison" @close="revisionComparison=null" />
   <div v-else class="guide-layout">
-   <div class="guide-main">
+   <div ref="guideMain" class="guide-main">
     <header class="guide-head">
      <h1>{{g.content.title}}</h1>
      <p class="guide-summary">{{g.content.summary}}</p>

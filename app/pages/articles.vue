@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { GuideContent } from '~~/shared/guide'
+import { readHelp, readsLabel, viewsLabel, type ReadTotals } from '~~/shared/reads'
 
 type Submission={id:string;state:'awaiting_review';author:string;content:GuideContent;created_at:string}
-type Decision={id:string;state:'published'|'rejected';title:string;author:string;reviewer:string|null;moderator_note:string|null;reviewed_at:string|null;slug:string|null}
+type Decision={id:string;state:'published'|'rejected';title:string;author:string;reviewer:string|null;moderator_note:string|null;reviewed_at:string|null;slug:string|null}&ReadTotals
 type ReviewData={submissions:Submission[];decisions:Decision[];totals:{published?:number;rejected?:number}}
 const {data,error}=await useFetch<ReviewData>('/api/review')
 const search=ref(''),filter=ref<'all'|'review'|'published'|'changes'>('all')
@@ -23,8 +24,8 @@ watch(filter,syncTabIndicator,{flush:'post'})
 onMounted(()=>{syncTabIndicator();if(tabsEl.value&&typeof ResizeObserver!=='undefined'){tabsObserver=new ResizeObserver(syncTabIndicator);tabsObserver.observe(tabsEl.value)}})
 onBeforeUnmount(()=>tabsObserver?.disconnect())
 const rows=computed(()=>{
- const pending=(data.value?.submissions||[]).map(item=>({id:item.id,title:item.content.title,category:item.content.category,summary:item.content.summary,author:item.author,state:'review',edited:item.created_at,to:`/review/${item.id}`}))
- const decisions=(data.value?.decisions||[]).map(item=>({id:item.id,title:item.title,category:'Reviewed article',summary:item.moderator_note||'Editorial review completed.',author:item.author,state:item.state==='published'?'published':'changes',edited:item.reviewed_at||'',to:item.slug?`/guides/${item.slug}`:'/review'}))
+ const pending=(data.value?.submissions||[]).map(item=>({id:item.id,title:item.content.title,category:item.content.category,summary:item.content.summary,author:item.author,state:'review',edited:item.created_at,to:`/review/${item.id}`,totals:null}))
+ const decisions=(data.value?.decisions||[]).map(item=>({id:item.id,title:item.title,category:'Reviewed article',summary:item.moderator_note||'Editorial review completed.',author:item.author,state:item.state==='published'?'published':'changes',edited:item.reviewed_at||'',to:item.slug?`/guides/${item.slug}`:'/review',totals:item.state==='published'?{views:item.views,reads:item.reads}:null}))
  const term=search.value.trim().toLowerCase()
  return [...pending,...decisions].filter(row=>(filter.value==='all'||row.state===filter.value)&&(!term||[row.title,row.summary,row.author,row.category].some(value=>value.toLowerCase().includes(term))))
 })
@@ -47,16 +48,17 @@ useSeoMeta({title:'Articles — Sabipedia'})
   </nav>
   <div class="article-tools"><label class="article-search"><UIcon name="i-lucide-search" class="search-lens" aria-hidden="true"/><input v-model="search" aria-label="Search articles" placeholder="Search title, contributor or topic"></label><span>{{rows.length}} {{rows.length===1?'article':'articles'}}</span></div>
   <div class="article-list" role="table" aria-label="Articles">
-   <div class="article-list-head" role="row"><span>Article</span><span>Status</span><span>Contributor</span><span>Updated</span><span /></div>
+   <div class="article-list-head" role="row"><span>Article</span><span>Status</span><span>Contributor</span><span>Updated</span><span>Reads</span><span /></div>
    <TransitionGroup tag="div" name="article-row" class="article-list-body" role="rowgroup">
     <NuxtLink v-for="row in rows" :key="row.id" :to="row.to" class="article-row" role="row">
      <span class="article-identity"><strong>{{row.title}}</strong><small>{{row.category}} · {{row.summary}}</small></span>
      <span><em class="status-pill" :class="`is-${row.state}`">{{row.state==='review'?'Needs review':row.state==='changes'?'Rejected':'Published'}}</em></span>
-     <span>{{row.author}}</span><span>{{relative(row.edited)}}</span><UIcon name="i-lucide-arrow-right" class="row-icon" aria-hidden="true"/>
+     <span>{{row.author}}</span><span>{{relative(row.edited)}}</span><span class="article-reads"><template v-if="row.totals"><strong>{{readsLabel(row.totals.reads)}}</strong><small>{{viewsLabel(row.totals.views)}}</small></template></span><UIcon name="i-lucide-arrow-right" class="row-icon" aria-hidden="true"/>
     </NuxtLink>
    </TransitionGroup>
    <Transition name="article-empty"><div v-if="!rows.length" class="empty">No articles match this view.</div></Transition>
    <p v-if="capped" class="article-capped">Showing the latest {{data?.decisions.length}} decisions.</p>
   </div>
+  <p v-if="data" class="reads-help">{{readHelp}}</p>
  </section>
 </template>
